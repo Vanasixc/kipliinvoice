@@ -10,7 +10,6 @@ const InvoicePreview = forwardRef<HTMLDivElement, Props>(({ invoice }, ref) => {
   const { margin, company, customer, items, customColumns, subtotal, discount, tax, taxRate, grandTotal, sales, notes, invoiceNumber, date, dueDate } = invoice;
 
   const sortedCustomColumns = [...(customColumns || [])].sort((a, b) => a.position - b.position);
-  const totalColumns = 4 + sortedCustomColumns.length; // desc, custom cols, qty, price, total
 
   return (
     <div

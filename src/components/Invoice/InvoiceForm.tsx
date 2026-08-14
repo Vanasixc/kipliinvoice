@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { useReactToPrint } from 'react-to-print';
 import { v4 as uuidv4 } from 'uuid';
 import toast from 'react-hot-toast';
-import type { Invoice, InvoiceItem, CustomColumn } from '../../types';
+import type { Invoice, CustomColumn } from '../../types';
 import { generateInvoiceNumber } from '../../utils/generateInvoiceNumber';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { exportToPDF } from '../../utils/pdfExport';
@@ -19,7 +19,6 @@ import {
   EyeOff,
   Columns3,
   X,
-  Trash2,
   Upload,
   Image as ImageIcon,
   Building2,

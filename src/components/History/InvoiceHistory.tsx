@@ -9,7 +9,6 @@ import {
   Trash2,
   Copy,
   Download,
-  Eye,
   CheckCircle2,
   Clock,
   AlertCircle,
