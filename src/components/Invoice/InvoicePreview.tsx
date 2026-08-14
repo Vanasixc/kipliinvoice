@@ -16,6 +16,7 @@ const InvoicePreview = forwardRef<HTMLDivElement, Props>(({ invoice }, ref) => {
       ref={ref}
       className="invoice-preview-container"
       style={{
+        position: 'relative',
         padding: `${margin.top}cm ${margin.right}cm ${margin.bottom}cm ${margin.left}cm`,
         fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif",
         fontSize: '11px',
@@ -23,22 +24,48 @@ const InvoicePreview = forwardRef<HTMLDivElement, Props>(({ invoice }, ref) => {
         color: '#1a1a1a',
       }}
     >
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+      {/* Watermark Logo */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          opacity: 0.25,
+          pointerEvents: 'none',
+          zIndex: 0,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          width: '100%',
+          height: '100%'
+        }}
+      >
+        <img 
+          src="/logo.png" 
+          alt="Watermark" 
+          style={{ width: '350px', maxWidth: '80%', objectFit: 'contain' }} 
+        />
+      </div>
+
+      {/* Container untuk konten utama (di atas watermark) */}
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        {/* Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', height: company.logoUrl ? '60px' : 'auto' }}>
           {company.logoUrl && (
             <img
               src={company.logoUrl}
               alt="Logo"
-              style={{ height: '60px', width: 'auto', objectFit: 'contain' }}
+              style={{ height: '60px', width: 'auto', display: 'block' }}
             />
           )}
-          <div>
-            <h1 style={{ fontSize: '18px', fontWeight: 800, color: '#1a1a1a', margin: 0, letterSpacing: '-0.025em' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: company.logoUrl ? '60px' : 'auto' }}>
+            <h1 style={{ fontSize: '18px', fontWeight: 800, color: '#1a1a1a', margin: 0, letterSpacing: '-0.025em', lineHeight: 1.2 }}>
               {company.companyName}
             </h1>
             {company.subtitle && (
-              <p style={{ fontSize: '11px', color: '#666', margin: '2px 0 0 0' }}>{company.subtitle}</p>
+              <p style={{ fontSize: '11px', color: '#666', margin: '4px 0 0 0', lineHeight: 1.2 }}>{company.subtitle}</p>
             )}
           </div>
         </div>
@@ -134,8 +161,8 @@ const InvoicePreview = forwardRef<HTMLDivElement, Props>(({ invoice }, ref) => {
             <tr
               key={item.id}
               style={{
-                backgroundColor: idx % 2 === 0 ? 'white' : '#f8f9fc',
-                borderBottom: '1px solid #eee',
+                backgroundColor: idx % 2 === 0 ? 'transparent' : 'rgba(248, 249, 252, 0.5)',
+                borderBottom: '1px solid rgba(238, 238, 238, 0.5)',
               }}
             >
               <td style={{ padding: '8px 12px', fontSize: '10px', color: '#333' }}>
@@ -251,6 +278,7 @@ const InvoicePreview = forwardRef<HTMLDivElement, Props>(({ invoice }, ref) => {
             )}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

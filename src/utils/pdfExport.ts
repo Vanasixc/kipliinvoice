@@ -39,8 +39,9 @@ export async function exportToPDF(
   pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
   heightLeft -= pdfHeight;
 
-  while (heightLeft > 0) {
-    position = -(pdfHeight * (Math.ceil(imgHeight / pdfHeight) - Math.ceil(heightLeft / pdfHeight)));
+  // Menggunakan margin toleransi 1mm untuk mencegah halaman kosong ekstra akibat pembulatan
+  while (heightLeft >= 1) {
+    position -= pdfHeight; // Bergeser persis satu halaman ke bawah
     pdf.addPage();
     pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
     heightLeft -= pdfHeight;
