@@ -63,17 +63,6 @@ Sebuah aplikasi web modern untuk membuat, mencetak, dan mengelola invoice secara
 
 ---
 
-## 🔐 Akun Akses Default
-
-Untuk mengakses aplikasi saat dijalankan pertama kali, gunakan kredensial **Super Admin** berikut:
-
-- **Username** : `KIPLI`
-- **Password** : `Lab3ILKOM`
-
-> Sebagai *Super Admin*, Anda dapat membuka menu **"Manage Account"** dari bilah navigasi untuk membuat akun-akun baru bagi staf atau karyawan (yang tidak akan memiliki akses ke halaman manajemen ini).
-
----
-
 ## 📦 Deployment (Vercel)
 
 Aplikasi ini sudah dioptimalkan untuk di-*deploy* menggunakan **Vercel**:
