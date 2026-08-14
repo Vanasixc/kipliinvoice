@@ -1,11 +1,12 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { supabase } from '../utils/supabaseClient';
 
 export interface UserAccount {
   username: string;
   password: string;
   role: 'superadmin' | 'user';
-  createdAt: string;
+  created_at?: string;
 }
 
 interface AuthSession {
@@ -15,12 +16,13 @@ interface AuthSession {
 
 interface AuthContextType {
   session: AuthSession | null;
-  login: (username: string, password: string) => { success: boolean; error?: string };
+  login: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   accounts: UserAccount[];
-  addAccount: (username: string, password: string) => { success: boolean; error?: string };
-  removeAccount: (username: string) => void;
+  addAccount: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  removeAccount: (username: string) => Promise<void>;
   isSuperAdmin: boolean;
+  loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -29,24 +31,9 @@ const SUPER_ADMIN: UserAccount = {
   username: 'KIPLI',
   password: 'Lab3ILKOM',
   role: 'superadmin',
-  createdAt: new Date().toISOString(),
 };
 
-const ACCOUNTS_KEY = 'kipli_accounts';
 const SESSION_KEY = 'kipli_session';
-
-function loadAccounts(): UserAccount[] {
-  try {
-    const data = localStorage.getItem(ACCOUNTS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveAccounts(accounts: UserAccount[]) {
-  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-}
 
 function loadSession(): AuthSession | null {
   try {
@@ -67,26 +54,37 @@ function saveSession(session: AuthSession | null) {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(loadSession);
-  const [accounts, setAccounts] = useState<UserAccount[]>(loadAccounts);
+  const [accounts, setAccounts] = useState<UserAccount[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Validate that saved session still has a matching account
+  // Fetch accounts from Supabase on mount
   useEffect(() => {
-    if (session) {
+    const fetchAccounts = async () => {
+      const { data, error } = await supabase.from('app_accounts').select('*');
+      if (!error && data) {
+        setAccounts(data);
+      }
+      setLoading(false);
+    };
+    fetchAccounts();
+  }, []);
+
+  // Validate session
+  useEffect(() => {
+    if (session && !loading) {
       if (session.role === 'superadmin' && session.username === SUPER_ADMIN.username) {
-        return; // superadmin is always valid
+        return; 
       }
       const found = accounts.find((a) => a.username === session.username);
       if (!found) {
-        // Account was removed, clear session
         setSession(null);
         saveSession(null);
       }
     }
-  }, [session, accounts]);
+  }, [session, accounts, loading]);
 
   const login = useCallback(
-    (username: string, password: string): { success: boolean; error?: string } => {
-      // Check superadmin
+    async (username: string, password: string): Promise<{ success: boolean; error?: string }> => {
       if (username === SUPER_ADMIN.username && password === SUPER_ADMIN.password) {
         const newSession: AuthSession = { username: SUPER_ADMIN.username, role: 'superadmin' };
         setSession(newSession);
@@ -94,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: true };
       }
 
-      // Check regular accounts
+      // Check against supabase accounts
       const account = accounts.find((a) => a.username === username);
       if (!account) {
         return { success: false, error: 'Username tidak ditemukan.' };
@@ -117,7 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addAccount = useCallback(
-    (username: string, password: string): { success: boolean; error?: string } => {
+    async (username: string, password: string): Promise<{ success: boolean; error?: string }> => {
       if (!username.trim() || !password.trim()) {
         return { success: false, error: 'Username dan password wajib diisi.' };
       }
@@ -129,34 +127,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: 'Username sudah terdaftar.' };
       }
 
-      const newAccount: UserAccount = {
+      const newAccount = {
         username: username.trim(),
         password,
         role: 'user',
-        createdAt: new Date().toISOString(),
+        created_at: new Date().toISOString(),
       };
-      const updated = [...accounts, newAccount];
-      setAccounts(updated);
-      saveAccounts(updated);
+
+      const { error } = await supabase.from('app_accounts').insert([newAccount]);
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      setAccounts((prev) => [...prev, newAccount as UserAccount]);
       return { success: true };
     },
     [accounts]
   );
 
   const removeAccount = useCallback(
-    (username: string) => {
-      const updated = accounts.filter((a) => a.username !== username);
-      setAccounts(updated);
-      saveAccounts(updated);
+    async (username: string) => {
+      const { error } = await supabase.from('app_accounts').delete().eq('username', username);
+      if (!error) {
+        setAccounts((prev) => prev.filter((a) => a.username !== username));
+      }
     },
-    [accounts]
+    []
   );
 
   const isSuperAdmin = session?.role === 'superadmin';
 
   return (
     <AuthContext.Provider
-      value={{ session, login, logout, accounts, addAccount, removeAccount, isSuperAdmin }}
+      value={{ session, login, logout, accounts, addAccount, removeAccount, isSuperAdmin, loading }}
     >
       {children}
     </AuthContext.Provider>

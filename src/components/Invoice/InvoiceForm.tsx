@@ -38,6 +38,7 @@ export default function InvoiceForm() {
   const previewRef = useRef<HTMLDivElement>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [showColumnModal, setShowColumnModal] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
   const signatureInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
 
@@ -190,15 +191,26 @@ export default function InvoiceForm() {
   };
 
   const handleSave = () => {
-    if (!invoice.customer.name.trim()) {
-      toast.error('Nama pelanggan tidak boleh kosong');
-      return;
+    let hasError = false;
+
+    if (!invoice.customer.name.trim() || !invoice.invoiceNumber.trim() || !invoice.date || !invoice.company.companyName.trim()) {
+      hasError = true;
     }
-    const hasValidItem = invoice.items.some((item) => item.description.trim() && item.qty > 0 && item.price > 0);
+
+    const hasValidItem = invoice.items.some((item) => item.description.trim() && item.qty > 0 && item.price >= 0);
     if (!hasValidItem) {
-      toast.error('Setidaknya satu item harus diisi lengkap');
+      toast.error('Setidaknya satu item harus diisi lengkap (Deskripsi, Qty, Harga)');
+      hasError = true;
+    }
+
+    if (hasError) {
+      setShowErrors(true);
+      if (!hasValidItem) return; // already toasted
+      toast.error('Mohon lengkapi form yang ditandai warna merah');
       return;
     }
+
+    setShowErrors(false);
     saveInvoice(invoice);
     toast.success('Invoice berhasil disimpan!');
     localStorage.removeItem('invoice-draft');
@@ -373,9 +385,10 @@ export default function InvoiceForm() {
                   <div className="flex-1">
                     <input
                       className="input-field font-semibold"
+                      style={{ borderColor: showErrors && !invoice.company.companyName.trim() ? 'var(--color-danger)' : undefined }}
                       value={invoice.company.companyName}
                       onChange={(e) => updateCompany('companyName', e.target.value)}
-                      placeholder="Nama Perusahaan"
+                      placeholder="Nama Perusahaan *"
                     />
                   </div>
                 </div>
@@ -441,18 +454,20 @@ export default function InvoiceForm() {
                 </div>
                 <div className="flex flex-col gap-4">
                   <div>
-                    <label className="label">Nomor Invoice</label>
+                    <label className="label">Nomor Invoice *</label>
                     <input
                       className="input-field"
+                      style={{ borderColor: showErrors && !invoice.invoiceNumber.trim() ? 'var(--color-danger)' : undefined }}
                       value={invoice.invoiceNumber}
                       onChange={(e) => updateField('invoiceNumber', e.target.value)}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="label">Tanggal</label>
+                      <label className="label">Tanggal *</label>
                       <input
                         className="input-field"
+                        style={{ borderColor: showErrors && !invoice.date ? 'var(--color-danger)' : undefined }}
                         type="date"
                         value={invoice.date}
                         onChange={(e) => updateField('date', e.target.value)}
@@ -486,6 +501,7 @@ export default function InvoiceForm() {
                     <label className="label">Nama Pelanggan *</label>
                     <input
                       className="input-field"
+                      style={{ borderColor: showErrors && !invoice.customer.name.trim() ? 'var(--color-danger)' : undefined }}
                       value={invoice.customer.name}
                       onChange={(e) => updateCustomer('name', e.target.value)}
                       placeholder="Nama lengkap / Perusahaan"
@@ -535,6 +551,7 @@ export default function InvoiceForm() {
             onAddItem={addItem}
             onRemoveItem={removeItem}
             onUpdateCustomValue={updateCustomValue}
+            showErrors={showErrors}
           />
 
           {/* Totals & Additional Info */}

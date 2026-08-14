@@ -22,9 +22,9 @@ export default function ManageAccountPage() {
     return <Navigate to="/" replace />;
   }
 
-  const handleAddAccount = (e: React.FormEvent) => {
+  const handleAddAccount = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = addAccount(newUsername, newPassword);
+    const result = await addAccount(newUsername, newPassword);
     
     if (result.success) {
       toast.success('Akun berhasil ditambahkan!');
@@ -35,9 +35,9 @@ export default function ManageAccountPage() {
     }
   };
 
-  const handleDeleteAccount = (username: string) => {
+  const handleDeleteAccount = async (username: string) => {
     if (window.confirm(`Apakah Anda yakin ingin menghapus akun "${username}"?`)) {
-      removeAccount(username);
+      await removeAccount(username);
       toast.success('Akun berhasil dihapus.');
     }
   };
@@ -144,7 +144,7 @@ export default function ManageAccountPage() {
                           {acc.username}
                         </td>
                         <td style={{ padding: '16px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                          {new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(acc.createdAt))}
+                          {acc.created_at ? new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(acc.created_at)) : '-'}
                         </td>
                         <td style={{ padding: '16px', textAlign: 'center' }}>
                           <button

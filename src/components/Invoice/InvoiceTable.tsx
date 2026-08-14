@@ -10,6 +10,7 @@ interface Props {
   onAddItem: () => void;
   onRemoveItem: (id: string) => void;
   onUpdateCustomValue: (itemId: string, columnId: string, value: string) => void;
+  showErrors?: boolean;
 }
 
 export default function InvoiceTable({
@@ -19,6 +20,7 @@ export default function InvoiceTable({
   onAddItem,
   onRemoveItem,
   onUpdateCustomValue,
+  showErrors = false,
 }: Props) {
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -87,11 +89,11 @@ export default function InvoiceTable({
               >
                 <td style={{ padding: '12px 20px' }}>
                   <input
-                    className="input-field text-sm"
+                    className={`input-field text-sm ${showErrors && !item.description.trim() ? '!border-2 border-red-500 rounded-md' : ''}`}
                     value={item.description}
                     onChange={(e) => onUpdateItem(item.id, 'description', e.target.value)}
-                    placeholder="Deskripsi item..."
-                    style={{ border: 'none', background: 'transparent', padding: '6px 0', boxShadow: 'none' }}
+                    placeholder="Deskripsi item... *"
+                    style={showErrors && !item.description.trim() ? { padding: '6px' } : { border: 'none', background: 'transparent', padding: '6px 0', boxShadow: 'none' }}
                   />
                 </td>
                 {sortedCustomColumns.map((col) => (
@@ -147,24 +149,24 @@ export default function InvoiceTable({
                 ))}
                 <td style={{ padding: '12px 20px' }}>
                   <input
-                    className="input-field text-sm text-center"
+                    className={`input-field text-sm text-center ${showErrors && (!item.qty || item.qty <= 0) ? '!border-2 border-red-500 rounded-md' : ''}`}
                     type="number"
                     min={0}
                     value={item.qty || ''}
                     onChange={(e) => onUpdateItem(item.id, 'qty', parseFloat(e.target.value) || 0)}
-                    placeholder="0"
-                    style={{ border: 'none', background: 'transparent', padding: '6px 0', boxShadow: 'none' }}
+                    placeholder="0 *"
+                    style={showErrors && (!item.qty || item.qty <= 0) ? { padding: '6px' } : { border: 'none', background: 'transparent', padding: '6px 0', boxShadow: 'none' }}
                   />
                 </td>
                 <td style={{ padding: '12px 20px' }}>
                   <input
-                    className="input-field text-sm text-right"
+                    className={`input-field text-sm text-right ${showErrors && (!item.price || item.price < 0) ? '!border-2 border-red-500 rounded-md' : ''}`}
                     type="number"
                     min={0}
                     value={item.price || ''}
                     onChange={(e) => onUpdateItem(item.id, 'price', parseFloat(e.target.value) || 0)}
-                    placeholder="0"
-                    style={{ border: 'none', background: 'transparent', padding: '6px 0', boxShadow: 'none' }}
+                    placeholder="0 *"
+                    style={showErrors && (!item.price || item.price < 0) ? { padding: '6px' } : { border: 'none', background: 'transparent', padding: '6px 0', boxShadow: 'none' }}
                   />
                 </td>
                 <td
